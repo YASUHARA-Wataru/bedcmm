@@ -93,16 +93,19 @@ cython実装になります(pattern modules)
 
 ### Cython
 ```
-       mode      N  time_msec
-0    random   1000     2.6160
-1    random   5000    61.1024
-2    random  10000   245.1453
-3  periodic   1000     1.2297
-4  periodic   5000    28.6166
-5  periodic  10000   110.1707
-6     spike   1000     1.3126
-7     spike   5000    27.9070
-8     spike  10000   113.7231
+         mode      N  time_msec
+0      random   1000     0.4663
+1      random   5000     9.2802
+2      random  10000    36.8042
+3    periodic   1000     0.3934
+4    periodic   5000     9.3168
+5    periodic  10000    35.1771
+6   periodic2   1000     0.4475
+7   periodic2   5000     9.7517
+8   periodic2  10000    35.1592
+9       spike   1000     0.5319
+10      spike   5000     9.9697
+11      spike  10000    35.5499
 ```
 ### Python only
 ```

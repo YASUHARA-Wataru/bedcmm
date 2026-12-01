@@ -23,6 +23,21 @@ def generate_periodic(N, freq=5, noise_std=0.1, seed=0):
     return np.clip(data, 0, None)
 
 
+def generate_periodic2(N, freq=5, noise_std=0.1, seed=0):
+    rng = np.random.default_rng(seed)
+    t = np.arange(N)
+
+    # 正弦波を [0,1] にシフト
+    signal = (np.sin(2 * np.pi * freq * t / N))
+    noise = rng.normal(0, noise_std, N)
+    data = signal + noise
+    data = np.maximum(data,0)
+
+    # 負値をクリップ
+    return np.clip(data, 0, None)
+
+
+
 def generate_spike_noise(signal, spike_prob=0.01, spike_scale=1.0, seed=0):
     rng = np.random.default_rng(seed)
     spikes = rng.random(len(signal)) < spike_prob
@@ -43,6 +58,9 @@ def generate_dataset(N, mode="random", seed=0):
     elif mode == "periodic":
         return generate_periodic(N, seed=seed)
 
+    elif mode == "periodic2":
+        return generate_periodic2(N, seed=seed)
+
     elif mode == "spike":
         base = generate_periodic(N, seed=seed)
         return generate_spike_noise(base, seed=seed)
@@ -56,7 +74,7 @@ if __name__ == "__main__":
     result_mode = []
     result_time_msec = []
     
-    for mode in ["random", "periodic", "spike"]:
+    for mode in ["random", "periodic", "periodic2", "spike"]:
         print(f"\n=== Mode: {mode} ===")
         for N in N_list:
             data = generate_dataset(N, mode=mode, seed=42)

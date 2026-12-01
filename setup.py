@@ -8,8 +8,8 @@ ext_modules = cythonize([
         "bedcmm.pattern.cy_impl",  # bedcmm/pattern/cy_impl.pyx
         ["bedcmm/pattern/cy_impl.pyx"],
         include_dirs=[numpy.get_include()],
-        language="c"
-    )
+        language="c",
+        )
 ], compiler_directives={'language_level': "3"})
 
 setup(

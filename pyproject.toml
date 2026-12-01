@@ -16,7 +16,7 @@ packages = ["bedcmm","bedcmm.pattern","bedcmm.communication"]
 
 [project]
 name = "bedcmm"
-version = "2.43"
+version = "2.44"
 description = "Pattern Extraction and Periodicity analysis,and communication multiple method library based on BEDCMM"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -39,3 +39,13 @@ dev = [
 Homepage = "https://github.com/YASUHARA-Wataru/bedcmm"
 Repository = "https://github.com/YASUHARA-Wataru/bedcmm"
 Issues = "https://github.com/YASUHARA-Wataru/bedcmm/issues"
+
+[dependency-groups]
+dev = [
+    "setuptools",
+    "wheel",
+    "Cython",
+    "numpy",
+    "pytest",
+    "pandas"
+]

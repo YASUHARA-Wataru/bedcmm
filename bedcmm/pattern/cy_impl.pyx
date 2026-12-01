@@ -16,9 +16,13 @@ ctypedef np.float64_t DTYPE_d_t
 ctypedef np.int32_t DTYPE_i_t
 
 # Cレベルの関数を利用するために math をインポート
-from libc.math cimport fmin
 from libc.math cimport INFINITY
 from libc.math cimport isnan
+
+cdef inline double my_min(double a, double b) noexcept nogil:
+    if isnan(a):
+        return a
+    return a if a < b else b
 
 cpdef np.ndarray[DTYPE_d_t, ndim=1] _pattern_1d_cy(double[:] data,double[:] base):
 
@@ -231,8 +235,8 @@ cpdef np.ndarray[DTYPE_d_t, ndim=1] _periodicity_1d_core_cy(double[:] data, Py_s
         # 内側のループを純粋なCで回す
         # スライシングを使わず、インデックス i と i+lag を直接比較
         for i in range(count):
-            # libc.math.fmin を使うことで Python の min() 呼び出しを回避
-            temp_sum += fmin(data[i], data[i + lag])
+            # 自作のminで高速化 libc.math.fminより高速
+            temp_sum += my_min(data[i], data[i + lag])
                 
         if count > 0:
             result[p_idx] = <double> temp_sum / count
@@ -270,8 +274,8 @@ cpdef np.ndarray[DTYPE_d_t, ndim=2] _periodicity_2d_core_cy(double[:,:] data, Py
             # スライシングを使わず、インデックス i と i+lag を直接比較
             for i in range(count1):
                 for j in range(count2):
-                    # libc.math.fmin を使うことで Python の min() 呼び出しを回避
-                    temp_sum += fmin(data[i,j], data[i + lag1,j + lag2])
+                    # 自作のminで高速化 libc.math.fminより高速
+                    temp_sum += my_min(data[i,j], data[i + lag1,j + lag2])
                     
             if (count1 > 0) & (count2 > 0):
                 result[p_idx1,p_idx2] = <double> temp_sum / (count1 * count2)
@@ -315,8 +319,8 @@ cpdef np.ndarray[DTYPE_d_t, ndim=3] _periodicity_3d_core_cy(double[:,:,:] data, 
                 for i in range(count1):
                     for j in range(count2):
                         for k in range(count3):
-                            # libc.math.fmin を使うことで Python の min() 呼び出しを回避
-                            temp_sum += fmin(data[i,j,k], data[i + lag1,j + lag2,k + lag3])
+                            # 自作のminで高速化 libc.math.fminより高速
+                            temp_sum += my_min(data[i,j,k], data[i + lag1,j + lag2,k + lag3])
                         
                 if (count1 > 0) & (count2 > 0) & (count3 > 0):
                     result[p_idx1,p_idx2,p_idx3] = <double> temp_sum / (count1 * count2 * count3)
