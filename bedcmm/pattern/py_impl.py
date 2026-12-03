@@ -543,6 +543,138 @@ def _nanperiodicity_3d_core(data, period1_list, period2_list, period3_list):
 
     return result, valid_ratio
 
+import numpy as np
+
+
+def normalize_periodicity(data, periodicity, periods,
+                          method='lagwise'):
+
+    if data.ndim == 1:
+        periods = [periods]
+
+    data = np.ascontiguousarray(data, dtype=np.float64)
+    periodicity = np.asarray(periodicity, dtype=np.float64)
+    periods = [np.asarray(p) for p in periods]
+
+    ndim = data.ndim
+    shape = data.shape
+
+    if data.size == 0:
+        raise ValueError('Data must not be empty.')
+
+    if np.any(data < 0):
+        raise ValueError('All data must be non-negative.')
+
+    if len(periods) != ndim:
+        raise ValueError(
+            'The number of period arrays must match data.ndim.'
+        )
+
+    for n, p in zip(shape, periods):
+
+        if p.ndim != 1:
+            raise ValueError('Each period array must be 1D.')
+
+        if not np.issubdtype(p.dtype, np.integer):
+            raise ValueError('Periods must be integers.')
+
+        if np.any(p < 0) or np.any(p >= n):
+            raise ValueError('Periods are out of range.')
+
+    expected_shape = tuple(len(p) for p in periods)
+
+    if periodicity.shape != expected_shape:
+        raise ValueError('Invalid periodicity shape.')
+
+    if method == 'lag0':
+
+        norm = np.mean(data)
+
+    elif method in (
+        'lagwise', 'lagwise_left', 'lagwise_right'
+    ):
+
+        # 各軸の有効領域サイズ
+        sizes = [
+            n - p for n, p in zip(shape, periods)
+        ]
+
+        # 多次元累積和を参照するインデックス
+        indices = np.ix_(*[s - 1 for s in sizes])
+
+        # 各periodの組み合わせにおける有効要素数
+        counts = np.ones(expected_shape, dtype=np.float64)
+
+        for s in np.ix_(*sizes):
+            counts *= s
+
+        # 前方領域の平均値
+        if method in ('lagwise', 'lagwise_left'):
+
+            s = data
+
+            for axis in range(ndim):
+                s = np.cumsum(s, axis=axis)
+
+            left = s[indices] / counts
+
+        # 後方領域の平均値
+        if method in ('lagwise', 'lagwise_right'):
+
+            s = np.flip(data)
+
+            for axis in range(ndim):
+                s = np.cumsum(s, axis=axis)
+
+            right = s[indices] / counts
+
+        if method == 'lagwise':
+            norm = 0.5 * (left + right)
+
+        elif method == 'lagwise_left':
+            norm = left
+
+        else:
+            norm = right
+
+    else:
+        raise ValueError(f'Unknown method: {method}')
+
+    return np.divide(
+        periodicity,
+        norm,
+        out=np.zeros_like(periodicity),
+        where=(norm > 0)
+    )
+
+def normalized_periodicity(data, periods=None,
+                           method='lagwise'):
+
+    data = np.ascontiguousarray(data, dtype=np.float64)
+
+    if data.size == 0:
+        raise ValueError('Data must not be empty.')
+
+    if np.any(data < 0):
+        raise ValueError('All data must be non-negative.')
+
+    if periods is None:
+        if data.ndim == 1:
+            periods = np.arange( len(data)// 2 )
+        else:
+            periods = [
+                np.arange(n // 2) for n in data.shape
+            ]
+
+    p = periodicity(data, periods=periods)
+
+    return normalize_periodicity(
+        data,
+        p,
+        periods,
+        method=method
+    )
+
 def nanperiodicity(data, periods=None):
 
     data = np.ascontiguousarray(data, dtype=np.float64)
@@ -899,7 +1031,6 @@ def main():
     result,valid = nanperiodicity(test3d_array,periods=[[1,2],[1],[1,2]])    
     print(result)
     print(valid)
-
 
     print('continuity')
     result = continuity(test1d_array)

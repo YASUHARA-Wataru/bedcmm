@@ -26,12 +26,26 @@ designed to remain stable under outliers and impulsive noise.
     - Periodicity can be computed directly without interpolation or preprocessing
     - Outputs the valid data ratio (`valid_ratio`) as a measure of reliability
     - Shows behavior similar to autocorrelation on complete data, while remaining applicable to datasets with missing values
+    - Normalize
 - Quantitative continuity calculation
 - Multiplexing communication using shorter sequences than M-sequences and only 1-bit quantization.However, synchronization is required(only send), randomness is not guaranteed, and signal-to-noise ratio (SNR) is not improved.
 - Cross-periodicity analysis (not part of the core patented claims)
   - A method for comparing periodic structures between signals, analogous to the relationship between autocorrelation and cross-correlation
   
   Note: When the same signal is provided as both inputs, the result corresponds to auto-periodicity.
+
+### Normalization Methods (`method`)
+
+| method | Normalization Factor | Guaranteed Range [0, 1] |
+|---|---|:---:|
+| `lag0` | Mean of the entire input data | No |
+| `lagwise` (default) | Arithmetic mean of the means of the leading and trailing valid regions at each lag | Yes |
+| `lagwise_left` | Mean of the leading valid region at each lag | Yes |
+| `lagwise_right` | Mean of the trailing valid region at each lag | Yes |
+
+- With `lag0`, normalized values may exceed 1 due to variations in the mean of the valid regions across lags.
+- Floating-point rounding errors may cause normalized values to slightly exceed the theoretical range.
+- If the normalization factor is zero, the function returns zero.
 
 ## Install
 ```bash
@@ -140,6 +154,7 @@ This repository contains both implementations covered by the patent and independ
 
 - Extended implementations:
   - Handling of missing values (NaN)
+  - Normalize
 
 - Non-patented implementations:
   - Cross-periodicity analysis (e.g., `cross_periodicity` and related functions)
