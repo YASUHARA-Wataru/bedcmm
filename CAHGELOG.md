@@ -14,3 +14,7 @@
 - Added range validation for `periods` to prevent
   out-of-bounds memory access.
 
+## 2.47 to be done
+### Fixed
+- Added range validation for `cont` to prevent
+  out-of-bounds memory access.
