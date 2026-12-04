@@ -20,6 +20,8 @@ designed to remain stable under outliers and impulsive noise.
 - Quantitative periodicity calculation
   - Applied to pitch detection robust to impulsive (spike) noise  
     https://github.com/YASUHARA-Wataru/bedcmmPitch
+  - testing with streamlit
+    https://github.com/YASUHARA-Wataru/Periodicity_Analysis_Lab
   - Periodicity analysis robust to outliers  
     (`example_temperature_period_ana.py`)
   - Support for missing values (NaN)

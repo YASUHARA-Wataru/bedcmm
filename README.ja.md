@@ -17,6 +17,7 @@ bedcmmは、ロバストなパターン抽出、周期性解析、連続性解�
 - 定量的なパターンの抽出
 - 定量的な周期性の計算
   - スパイクノイズに強いピッチ検出への応用(https://github.com/YASUHARA-Wataru/bedcmmPitch)
+  - stremlitを使ったテスト(https://github.com/YASUHARA-Wataru/Periodicity_Analysis_Lab)
   - 外れ値に強い周期性解析(```example_temperature_priod_ana.py```)
   - 欠損値（NaN）を含むデータへの対応（特許アルゴリズムの拡張的実装）
     - 補間を行わず、そのまま周期性を計算可能
