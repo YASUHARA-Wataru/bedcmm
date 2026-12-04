@@ -110,18 +110,18 @@ The benchmark script is ```speed_test.py```.
 ### Cython
 ```
          mode      N  time_msec
-0      random   1000     0.4663
-1      random   5000     9.2802
-2      random  10000    36.8042
-3    periodic   1000     0.3934
-4    periodic   5000     9.3168
-5    periodic  10000    35.1771
-6   periodic2   1000     0.4475
-7   periodic2   5000     9.7517
-8   periodic2  10000    35.1592
-9       spike   1000     0.5319
-10      spike   5000     9.9697
-11      spike  10000    35.5499
+0      random   1000     0.4271
+1      random   5000     9.2272
+2      random  10000    35.3006
+3    periodic   1000     0.4025
+4    periodic   5000     9.5448
+5    periodic  10000    36.9227
+6   periodic2   1000     0.4210
+7   periodic2   5000     9.2314
+8   periodic2  10000    37.1124
+9       spike   1000     0.4054
+10      spike   5000     9.2087
+11      spike  10000    35.6939
 ```
 ### Python only
 ```

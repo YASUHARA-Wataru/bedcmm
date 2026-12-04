@@ -129,6 +129,9 @@ def periodicity(data, periods=None):
     data = np.ascontiguousarray(data, dtype=np.float64)
     data_dim = data.ndim
 
+    if data.size == 0:
+        raise ValueError('Data must not be empty.')
+
     if np.min(data) < 0:
         warnings.warn(f"data contains negative. data understanding is difficult. but something meaning.",NegativeValueWarning)
     
@@ -141,14 +144,18 @@ def periodicity(data, periods=None):
                 raise Exception('periods must be a list or array for 1D data.')
             if len(periods) > 0 and isinstance(periods[0], (list, np.ndarray)):
                 raise Exception('periods for 1D data should not be a nested list.')
+            if min(periods) < 0 or max(periods) >= len(data):
+                raise Exception('All periods must be in the range [0, data_length).')
         else:
             # 多次元の場合、外側のリストの長さが次元数と一致すべき
             if not isinstance(periods, (list, np.ndarray)) or len(periods) != data_dim:
                 raise Exception(f'periods must be a list of length {data_dim}.')
             # 各要素がリスト（各次元のラグ候補）であることをチェック
-            for p in periods:
+            for idx,p in enumerate(periods):
                 if not isinstance(p, (list, np.ndarray)):
                     raise Exception('Each element of periods must be a list of lags for multi-dimensional data.')
+                if min(p) < 0 or max(p) >= data.shape[idx]:
+                    raise Exception('All periods must be in the range [0, data_length).')
 
 
     if data_dim == 1:

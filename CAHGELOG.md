@@ -9,3 +9,8 @@
 ### Added
 - Added normalization functions with multiple normalization methods.
 
+## 2.46 2026-12-04
+### Fixed
+- Added range validation for `periods` to prevent
+  out-of-bounds memory access.
+
