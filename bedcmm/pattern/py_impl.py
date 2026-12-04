@@ -281,6 +281,9 @@ def continuity(data, conts=None):
     data = np.ascontiguousarray(data, dtype=np.float64)
     data_dim = data.ndim
 
+    if data.size == 0:
+        raise ValueError('Data must not be empty.')
+
     if np.min(data) < 0:
         warnings.warn(f"data contains negative. data understanding is difficult. but something meaning.",NegativeValueWarning)
     
@@ -293,14 +296,18 @@ def continuity(data, conts=None):
                 raise Exception('periods must be a list or array for 1D data.')
             if len(conts) > 0 and isinstance(conts[0], (list, np.ndarray)):
                 raise Exception('periods for 1D data should not be a nested list.')
+            if min(conts) < 0 or max(conts) >= len(data):
+                raise Exception('All periods must be in the range [0, data_length).')
         else:
             # 多次元の場合、外側のリストの長さが次元数と一致すべき
             if not isinstance(conts, (list, np.ndarray)) or len(conts) != data_dim:
                 raise Exception(f'periods must be a list of length {data_dim}.')
             # 各要素がリスト（各次元のラグ候補）であることをチェック
-            for p in conts:
+            for idx,p in enumerate(conts):
                 if not isinstance(p, (list, np.ndarray)):
                     raise Exception('Each element of periods must be a list of lags for multi-dimensional data.')
+                if min(p) < 0 or max(p) >= data.shape[idx]:
+                    raise Exception('All periods must be in the range [0, data_length).')
 
     if data_dim == 1:
         result = _continuity_1d(data,conts)
