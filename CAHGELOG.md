@@ -1,0 +1,11 @@
+# Changelog
+
+## 2.44 2026-12-02
+### Changed
+- Improved computational performance by replacing `fmin`
+  with a custom minimum function (`my_min`).
+
+## 2.45 2026-12-03
+### Added
+- Added normalization functions with multiple normalization methods.
+
